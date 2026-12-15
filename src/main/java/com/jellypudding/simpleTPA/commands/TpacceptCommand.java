@@ -6,10 +6,15 @@ import com.jellypudding.simpleTPA.request.TeleportRequest;
 import com.jellypudding.simpleTPA.util.Messages;
 import org.bukkit.entity.Player;
 
+import java.util.function.Predicate;
+
 public final class TpacceptCommand extends IncomingRequestCommand {
 
-    public TpacceptCommand(RequestManager requestManager) {
+    private final Predicate<Player> inCombat;
+
+    public TpacceptCommand(RequestManager requestManager, Predicate<Player> inCombat) {
         super(requestManager);
+        this.inCombat = inCombat;
     }
 
     @Override
@@ -25,20 +30,25 @@ public final class TpacceptCommand extends IncomingRequestCommand {
         Player traveller = requesterTravels ? requester : player;
         Player destination = requesterTravels ? player : requester;
 
-        if (traveller.isDead()) {
+        String state = traveller.isDead() ? "dead" : inCombat.test(traveller) ? "in combat" : null;
+        if (state != null) {
             if (requesterTravels) {
-                player.sendMessage(Messages.error("Cannot teleport ", requester.displayName(), " - they are currently dead."));
+                player.sendMessage(Messages.error("Cannot teleport ", requester.displayName(), " - they are currently " + state + "."));
                 requester.sendMessage(Messages.error(player.displayName(),
-                        " tried to accept your teleport request but you were dead. Request cancelled."));
+                        " tried to accept your teleport request but you were " + state + ". Request cancelled."));
             } else {
-                player.sendMessage(Messages.error("You cannot teleport while dead. Request cancelled."));
+                player.sendMessage(Messages.error("You cannot teleport while " + state + ". Request cancelled."));
                 requester.sendMessage(Messages.error(player.displayName(),
-                        " tried to accept your teleport request but they are dead. Request cancelled."));
+                        " tried to accept your teleport request but they are " + state + ". Request cancelled."));
             }
             return;
         }
 
-        traveller.teleport(destination.getLocation());
+        if (!traveller.teleport(destination.getLocation())) {
+            traveller.sendMessage(Messages.error("Could not teleport to ", destination.displayName(), "."));
+            destination.sendMessage(Messages.error(traveller.displayName(), " could not be teleported to you."));
+            return;
+        }
         traveller.sendMessage(Messages.success("Teleported to ", destination.displayName(), "."));
         destination.sendMessage(Messages.success(traveller.displayName(), " has been teleported to you."));
     }

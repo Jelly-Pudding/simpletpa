@@ -1,5 +1,6 @@
 package com.jellypudding.simpleTPA;
 
+import com.jellypudding.battleLock.BattleLock;
 import com.jellypudding.simpleTPA.commands.PlayerCommand;
 import com.jellypudding.simpleTPA.commands.TpaCommand;
 import com.jellypudding.simpleTPA.commands.TpacancelCommand;
@@ -8,9 +9,11 @@ import com.jellypudding.simpleTPA.commands.TpdenyCommand;
 import com.jellypudding.simpleTPA.request.RequestManager;
 import com.jellypudding.simpleTPA.request.RequestType;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Objects;
+import java.util.function.Predicate;
 
 public final class SimpleTPA extends JavaPlugin {
 
@@ -23,7 +26,7 @@ public final class SimpleTPA extends JavaPlugin {
 
         register("tpa", new TpaCommand(requestManager, RequestType.TPA));
         register("tpahere", new TpaCommand(requestManager, RequestType.TPAHERE));
-        register("tpaccept", new TpacceptCommand(requestManager));
+        register("tpaccept", new TpacceptCommand(requestManager, combatCheck()));
         register("tpdeny", new TpdenyCommand(requestManager));
         register("tpacancel", new TpacancelCommand(requestManager));
 
@@ -38,6 +41,14 @@ public final class SimpleTPA extends JavaPlugin {
             requestManager.shutdown();
         }
         getLogger().info("SimpleTPA has been disabled.");
+    }
+
+    // A teleport must not pull a player out of a fight.
+    private Predicate<Player> combatCheck() {
+        if (getServer().getPluginManager().getPlugin("BattleLock") instanceof BattleLock battleLock) {
+            return battleLock.getCombatManager()::isPlayerTagged;
+        }
+        return player -> false;
     }
 
     private void register(String name, PlayerCommand command) {

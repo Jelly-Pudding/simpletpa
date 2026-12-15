@@ -19,6 +19,7 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.4.build.+")
+    compileOnly(files("libs/BattleLock-1.10.jar"))
 }
 
 def targetJavaVersion = 25

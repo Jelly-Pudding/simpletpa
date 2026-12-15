@@ -51,7 +51,7 @@ public abstract class PlayerCommand implements CommandExecutor, TabCompleter {
     }
 
     protected static Player findOnlinePlayer(Player sender, String name) {
-        Player found = Bukkit.getPlayer(name);
+        Player found = Bukkit.getPlayerExact(name);
         if (found == null) {
             sender.sendMessage(Messages.error("Player not found or is offline."));
         }

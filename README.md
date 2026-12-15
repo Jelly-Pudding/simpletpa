@@ -11,6 +11,7 @@
 - Configurable cooldown between sending requests to prevent spam
 - Clear player messaging with request timers
 - Configurable cross-world teleportation support
+- With [BattleLock](https://github.com/Jelly-Pudding/battlelock) installed a player in combat cannot be teleported
 
 ## Installation
 1. Download the latest release [here](https://github.com/Jelly-Pudding/simpletpa/releases/latest).
