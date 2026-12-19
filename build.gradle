@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'com.jellypudding'
-version = '2.4'
+version = '2.5'
 
 repositories {
     mavenCentral()
@@ -18,8 +18,8 @@ repositories {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.4.build.+")
-    compileOnly(files("libs/BattleLock-1.10.jar"))
+    compileOnly("io.papermc.paper:paper-api:26.4.1.build.+")
+    compileOnly(files("libs/BattleLock-1.11.jar"))
 }
 
 def targetJavaVersion = 25
